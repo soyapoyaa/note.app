@@ -1,4 +1,4 @@
-# Note App — REST API + Interface
+# Note App: REST API + Interface
 
 A to-do/task application: Express + MongoDB backend with full CRUD, a global error handler, and a built-in browser interface.
 
@@ -52,8 +52,8 @@ Then open `http://localhost:4000` for the interface, or use the Postman collecti
 
 ## What changed from the uploaded version
 
-- `MiddleWare/` renamed to `middleware/` (lowercase) — matches the `require('./middleware/...')` paths in the code exactly. The mismatch worked on Windows only by accident; it would have broken on Linux/Mac or once cloned from GitHub.
-- Added `server/public/index.html` — a working browser interface, wired to your actual `/api/tasks` endpoint and `description`/`isCompleted` fields.
+- `MiddleWare/` renamed to `middleware/` (lowercase), matches the `require('./middleware/...')` paths in the code exactly. The mismatch worked on Windows only by accident; it would have broken on Linux/Mac or once cloned from GitHub.
+- Added `server/public/index.html`, a working browser interface, wired to your actual `/api/tasks` endpoint and `description`/`isCompleted` fields.
 - Added `express.static` in `index.js` to serve that interface.
 - Removed `Postman (x64).exe` (an installer, not source code) and the nested `.git` repo that was accidentally sitting inside `server/note.app/` — that would have broken `git add` when pushing to GitHub.
 - Added `.gitignore`, `package.json` scripts, and the Postman/`.http`/setup docs to round out the assignment deliverables.
