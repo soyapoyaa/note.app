@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>tasks.exe — task manifest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #130d1c;
+    --bg-glow: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,121,198,0.12), transparent);
+    --surface: #1d1429;
+    --surface-2: #241a34;
+    --border: rgba(179,157,219,0.16);
+    --border-strong: rgba(179,157,219,0.32);
+    --text: #f3edf9;
+    --text-muted: #9683ab;
+    --text-dim: #6b5c82;
+    --pink: #ff79c6;
+    --lavender: #b39ddb;
+    --mint: #7ee8c7;
+    --danger: #ff6b81;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background: var(--bg-glow), var(--bg);
+    color: var(--text);
+    font-family:'Inter',sans-serif;
+    padding: 48px 20px 80px;
+  }
+
+  .window{
+    max-width: 720px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px -30px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,121,198,0.03);
+  }
+
+  .titlebar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding: 14px 18px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .dot{width:11px;height:11px;border-radius:50%;}
+  .dot.r{background:#ff6b81;}
+  .dot.y{background:#ffd479;}
+  .dot.g{background:#7ee8c7;}
+  .titlebar span{
+    margin-left: 8px;
+    font-family:'Space Mono',monospace;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+  }
+
+  .body{padding: 26px 24px 24px;}
+
+  .prompt-label{
+    font-family:'Space Mono',monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  form.add{
+    display:flex;
+    flex-direction:column;
+    gap: 8px;
+    padding: 14px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 26px;
+  }
+  .prompt-row{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+  }
+  .prompt-row .caret{
+    font-family:'Space Mono',monospace;
+    color: var(--pink);
+    font-weight:700;
+  }
+  .prompt-row input[type="text"]{
+    flex:1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family:'Space Mono',monospace;
+    font-size: 14.5px;
+    caret-color: var(--pink);
+  }
+  .prompt-row input[type="text"]::placeholder{color: var(--text-dim);}
+  .add-meta{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding-left: 22px;
+  }
+  .add-meta input[type="text"].desc{
+    flex:1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-muted);
+    font-family:'Inter',sans-serif;
+    font-size: 13px;
+  }
+  .add-meta input[type="date"]{
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family:'Space Mono',monospace;
+    font-size: 12px;
+    border-radius: 6px;
+    padding: 5px 8px;
+    color-scheme: dark;
+  }
+  .add-meta button{
+    background: var(--pink);
+    color: #1a0f22;
+    border: none;
+    font-family:'Space Mono',monospace;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .add-meta button:hover{transform: translateY(-1px); box-shadow: 0 6px 16px -4px rgba(255,121,198,0.5);}
+  .add-meta button:active{transform: translateY(0);}
+
+  .filters{
+    display:flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .filters button{
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family:'Space Mono',monospace;
+    font-size: 11.5px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .filters button.active{
+    border-color: var(--lavender);
+    color: var(--lavender);
+    background: rgba(179,157,219,0.08);
+  }
+  .filters button:hover{color: var(--text);}
+
+  .list{display:flex; flex-direction:column; gap:6px;}
+
+  .row{
+    display:flex;
+    align-items:flex-start;
+    gap: 12px;
+    padding: 12px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .row:hover{background: rgba(255,255,255,0.02); border-color: var(--border);}
+
+  .check{
+    margin-top: 2px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-strong);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor: pointer;
+    font-family:'Space Mono',monospace;
+    font-size: 12px;
+    color: var(--mint);
+    background: transparent;
+    transition: border-color 0.15s ease;
+  }
+  .check:hover{border-color: var(--mint);}
+  .row.completed .check{border-color: var(--mint); background: rgba(126,232,199,0.1);}
+
+  .row-main{flex:1; min-width:0;}
+  .row-title{
+    font-size: 14.5px;
+    font-weight: 500;
+    word-break: break-word;
+  }
+  .row.completed .row-title{color: var(--text-dim); text-decoration: line-through; text-decoration-color: var(--text-dim);}
+  .row-desc{
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    word-break: break-word;
+  }
+  .row-meta{
+    display:flex;
+    gap: 10px;
+    margin-top: 6px;
+    font-family:'Space Mono',monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .row-meta .due{color: var(--lavender);}
+
+  .row-actions{display:flex; gap:6px; flex-shrink:0;}
+  .row-actions button{
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family:'Space Mono',monospace;
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .row-actions button:hover{color: var(--text);}
+  .row-actions button.del:hover{color: var(--danger); border-color: var(--danger);}
+
+  .empty{
+    text-align:center;
+    padding: 40px 20px;
+    color: var(--text-dim);
+    font-family:'Space Mono',monospace;
+    font-size: 13px;
+  }
+  .empty .caret-blink{
+    display:inline-block;
+    width: 8px;
+    height: 14px;
+    background: var(--pink);
+    margin-left: 4px;
+    animation: blink 1s steps(2) infinite;
+    vertical-align: middle;
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  .statusline{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding: 10px 24px;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    font-family:'Space Mono',monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .statusline .dot-live{
+    width:6px;height:6px;border-radius:50%;
+    background: var(--mint);
+    display:inline-block;
+    margin-right:6px;
+    box-shadow: 0 0 6px var(--mint);
+  }
+  .statusline .err{color: var(--danger);}
+
+  @media (max-width: 480px){
+    .add-meta{flex-wrap:wrap; padding-left:0;}
+    .row{flex-wrap:wrap;}
+  }
+</style>
+</head>
+<body>
+
+<div class="window">
+  <div class="titlebar">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span>tasks.exe — task_manifest</span>
+  </div>
+
+  <div class="body">
+    <div class="prompt-label">$ new_entry</div>
+    <form class="add" id="addForm">
+      <div class="prompt-row">
+        <span class="caret">&gt;</span>
+        <input type="text" id="titleInput" placeholder="add a task title and press enter..." maxlength="100" required>
+      </div>
+      <div class="add-meta">
+        <input type="text" class="desc" id="descInput" placeholder="optional description">
+        <input type="date" id="dueInput">
+        <button type="submit">add</button>
+      </div>
+    </form>
+
+    <div class="filters">
+      <button data-filter="all" class="active">all</button>
+      <button data-filter="active">active</button>
+      <button data-filter="completed">completed</button>
+    </div>
+
+    <div class="list" id="list"></div>
+  </div>
+
+  <div class="statusline">
+    <span><span class="dot-live"></span><span id="apiStatus">connecting to /api/tasks</span></span>
+    <span id="countLabel">0 entries</span>
+  </div>
+</div>
+
+<script>
+const API = '/api/tasks';
+let currentFilter = 'all';
+let cache = [];
+
+const listEl = document.getElementById('list');
+const countLabel = document.getElementById('countLabel');
+const apiStatus = document.getElementById('apiStatus');
+const addForm = document.getElementById('addForm');
+const titleInput = document.getElementById('titleInput');
+const descInput = document.getElementById('descInput');
+const dueInput = document.getElementById('dueInput');
+
+function fmtDate(d){
+  if(!d) return null;
+  const date = new Date(d);
+  return date.toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+}
+
+async function loadTasks(){
+  try{
+    let url = API;
+    if(currentFilter === 'active') url += '?completed=false';
+    if(currentFilter === 'completed') url += '?completed=true';
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('status ' + res.status);
+    cache = await res.json();
+    apiStatus.textContent = 'connected · ' + API;
+    apiStatus.classList.remove('err');
+    render();
+  }catch(err){
+    apiStatus.textContent = 'connection failed — is the server running?';
+    apiStatus.classList.add('err');
+    listEl.innerHTML = '<div class="empty">could not reach the api<span class="caret-blink"></span></div>';
+  }
+}
+
+function render(){
+  countLabel.textContent = cache.length + (cache.length === 1 ? ' entry' : ' entries');
+  if(cache.length === 0){
+    listEl.innerHTML = '<div class="empty">no entries yet — add one above<span class="caret-blink"></span></div>';
+    return;
+  }
+  listEl.innerHTML = cache.map(task => `
+    <div class="row ${task.isCompleted ? 'completed' : ''}" data-id="${task._id}">
+      <div class="check" title="toggle completed">${task.isCompleted ? '✓' : ''}</div>
+      <div class="row-main">
+        <div class="row-title">${escapeHtml(task.title)}</div>
+        ${task.description ? `<div class="row-desc">${escapeHtml(task.description)}</div>` : ''}
+        <div class="row-meta">
+          ${task.dueDate ? `<span class="due">due ${fmtDate(task.dueDate)}</span>` : ''}
+          <span>created ${fmtDate(task.createdAt)}</span>
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="del" title="delete">delete</button>
+      </div>
+    </div>
+  `).join('');
+
+  listEl.querySelectorAll('.row').forEach(row => {
+    const id = row.dataset.id;
+    row.querySelector('.check').addEventListener('click', () => toggleCompleted(id, row.classList.contains('completed')));
+    row.querySelector('.del').addEventListener('click', () => deleteTask(id));
+  });
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+addForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = titleInput.value.trim();
+  if(!title) return;
+  try{
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        title,
+        description: descInput.value.trim(),
+        dueDate: dueInput.value || undefined
+      })
+    });
+    if(!res.ok){
+      const data = await res.json().catch(()=>({}));
+      throw new Error(data.error || 'failed to create');
+    }
+    titleInput.value = '';
+    descInput.value = '';
+    dueInput.value = '';
+    loadTasks();
+  }catch(err){
+    alert(err.message);
+  }
+});
+
+async function toggleCompleted(id, isCurrentlyCompleted){
+  try{
+    await fetch(`${API}/${id}`, {
+      method: 'PATCH',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ isCompleted: !isCurrentlyCompleted })
+    });
+    loadTasks();
+  }catch(err){
+    alert('update failed: ' + err.message);
+  }
+}
+
+async function deleteTask(id){
+  try{
+    await fetch(`${API}/${id}`, { method: 'DELETE' });
+    loadTasks();
+  }catch(err){
+    alert('delete failed: ' + err.message);
+  }
+}
+
+document.querySelectorAll('.filters button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    loadTasks();
+  });
+});
+
+loadTasks();
+</script>
+</body>
+</html>
